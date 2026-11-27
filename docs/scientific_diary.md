@@ -78,6 +78,7 @@ Conventions:
 | D-034 | 2026-11-10 | Infrastructure | Change | Scaffold overview document (docs/scaffold.md) | Done |
 | D-035 | 2026-11-10 | Data Preparation | Experiment | Full pipeline: switchable 3σ step, normality, min-max, balancers, first confusion matrices | Done |
 | D-036 | 2026-11-10 | Infrastructure | Change | Audit agent and drift checks: `secom-auditor`, `/audit`, `secom_analysis.audit` | Done |
+| D-037 | 2026-11-27 | Modeling / Evaluation | Change | Week 4–5 notebook: evaluation and test-set handoff clarified | Done |
 
 ---
 
@@ -110,8 +111,8 @@ Conventions:
 | D-031 | Confirm the manual conflicts: cost 100/400 vs €200/€5000; scaler/selector order; Boruta required | Open |
 | D-033 | Grid search (phase J) must refit Boruta inside each fold and include an "all features" option: the honest in-fold Boruta loses 0.044 PR-AUC vs all 450 | Open |
 | D-035 | Phase K: choose the decision threshold on CV predictions (cost 100/400 implies about 0.2 for calibrated probabilities); at 0.5 no option beats always-pass on cost | Open |
-| D-035 | Notebook 02: normality, min-max, balancing SIP tables and Q&A 10.6 | Open |
-| D-033 | Add notebook 02 sections: duplicate SIP row, first model, Boruta theory (shadow features), SIP 7.7 | Open |
+| D-035 | Notebook 02: normality, min-max, balancing SIP tables and Q&A 10.6 | Done by D-037 |
+| D-033 | Add notebook 02 sections: duplicate SIP row, first model, Boruta theory (shadow features), SIP 7.7 | Done by D-037 |
 | D-036 | Rerun `secom_analysis.pipeline` (report predates the last `pipeline.py` edit) and `impute_cv`; then review and accept the first audit baseline | Open |
 | D-036 | Rerun the health report (`reports/health` predates the current `train_reduced.csv`) | Open |
 | D-036 | D-030 entry has no Date/Type/Status block; add it via a superseding note or a metadata fix | Open |
@@ -1592,3 +1593,41 @@ an entry cite train-only evidence?) belong in the agent. The baseline is tracked
 **Next steps** — Rerun `pipeline` and `impute_cv`, review, then
 `python -m secom_analysis.audit --accept-baseline` and commit the baseline; fix the D-030
 metadata; run `/audit` after every change.
+
+### D-037 · Week 4–5 notebook: evaluation and test-set handoff clarified
+- **Date:** 2026-11-27
+- **CRISP-DM phase:** Modeling / Evaluation
+- **Type:** Change
+- **Status:** Done
+
+**Context** — The weekly activity tracker asks for an explicit confusion matrix, an explanation
+of training versus unseen-data error, and the script variable that holds the sealed test split.
+Notebook 02 already documents the selection, balancing, metrics, and model-complexity work; these
+edits make the output and holdout boundary unambiguous.
+
+**Decision / change**
+- Added an executable out-of-fold confusion-matrix display with actual/predicted class labels;
+  the adjacent notebook text defines TN, FP, FN, TP, Type I/II errors, and the requested metrics.
+- Clarified that fold validation is for model selection and is distinct from the final sealed test
+  estimate. Documented `x_test_all`, `y_test`, and aligned `x_test` in `final_eval.py` without
+  loading the holdout.
+- Corrected ROSE wording: the project's smoothed random oversampling is an approximation, not the
+  identical R ROSE implementation. Added primary-method citations for Boruta, SMOTE, ADASYN, and
+  ROSE. The existing stable Boruta set is retained as selected by evidence; it is not padded to a
+  target count.
+
+**Rationale** — The current cross-validation workflow is the evidence available before final
+evaluation. Calling its validation folds “test” would conflate model selection with the sealed
+holdout, and presenting the ROSE approximation as identical would overstate what was implemented.
+
+**What happened** — Documentation and notebook source were updated only. No data, reports, model
+outputs, or sealed test rows were read or regenerated; no new performance numbers are claimed.
+The notebook cannot be fully re-executed in this checkout because the raw/processed datasets and
+generated report inputs are absent.
+
+**Artifacts** — `notebooks/02_imputation_selection_balancing_pipeline.ipynb`,
+`src/secom_analysis/final_eval.py` (referenced, unchanged), this diary entry.
+
+**Next steps** — Restore the project data and generated training-only report inputs, execute the
+notebook, rerun the pipeline and audit, then proceed to final evaluation only after the pipeline
+configuration and threshold are frozen. The sealed test evaluation remains open under D-015/D-028.
